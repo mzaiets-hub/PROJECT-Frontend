@@ -1,7 +1,7 @@
 import { Link, NavLink, Outlet } from "react-router-dom"
 import { Button } from "@/components/ui/button"
 import { LayoutDashboard, Layers, LogOut } from "lucide-react"
-import logo from "@/assets/logo.svg"
+import logo from "@/assets/logo.png"
 
 export default function AppLayout() {
   const navLinkClass = ({ isActive }) =>
