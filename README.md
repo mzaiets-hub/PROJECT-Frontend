@@ -1,8 +1,19 @@
-# React + Vite + Tailwind CSS + shadcn/ui Project Scaffold
+### GENERAL INFO ###
+Project name: Game-AT
+Made by: mzaiets-hub at github (mzaiets@isl.cy)
 
-A modern, fast, and production-ready project scaffold configured with **React 19**, **Vite**, **Tailwind CSS v4**, **shadcn/ui**, **React Router**, and **assistant-ui**.
+### PROJECT IDEA ###
+This project is meant for students that plan to take SAT courses to train themselves in a fun and engaging way, combining practice with various mini-games inbetween test sections to keep the student's attention.
 
-Repository: [tlf-org/react-vite-project-scaffold](https://github.com/tlf-org/react-vite-project-scaffold)
+### HAPPY PATH ###
+1. Demo Scenario(When a person first enters the project)
+
+
+
+### WEB PAGE INFO ###
+# React + Vite + Tailwind CSS + shadcn/ui Project
+
+A modern, fast, project configured with **React 19**, **Vite**, **Tailwind CSS v4**, **shadcn/ui**, **React Router**, and **assistant-ui**.
 
 ---
 
