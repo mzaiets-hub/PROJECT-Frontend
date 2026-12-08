@@ -55,8 +55,10 @@ export default function LoginPage() {
         return
       }
 
-      setHasError(true)
-      setMessage("The name or password is incorrect.")
+      if (result.authorized === false) {
+        setHasError(true)
+        setMessage("The name or password is incorrect.")
+      }
     } catch (error) {
       setHasError(true)
       setMessage(
