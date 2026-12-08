@@ -1,15 +1,33 @@
-import { Link } from "react-router-dom"
-import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import reactLogo from "@/assets/react.svg"
 import viteLogo from "@/assets/vite.svg"
 import heroIllustration from "@/assets/hero-illustration.svg"
-import { ArrowRight } from "lucide-react"
 
 export default function LandingPage() {
   return (
     <div className="w-full max-w-xl flex flex-col gap-6">
       <div className="text-center flex flex-col items-center gap-3">
+        <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">
+          Game-AT
+        </h1>
+        <p className="text-sm sm:text-base text-muted-foreground max-w-md">
+          Game-AT helps students preparing for SAT courses train in a fun and engaging way,
+          combining practice with mini-games between test sections to keep their attention.
+        </p>
+      </div>
+
+      <div className="overflow-hidden rounded-xl border border-border bg-card/60 shadow-sm p-2">
+        <img
+          src={heroIllustration}
+          alt="Game-AT SAT practice experience"
+          className="w-full h-auto rounded-lg object-cover"
+        />
+      </div>
+
+      <footer className="text-center flex flex-col items-center gap-3 pt-2">
+        <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+          Technology Used
+        </h2>
         <div className="flex items-center justify-center gap-4">
           <a
             href="https://vite.dev"
@@ -33,46 +51,9 @@ export default function LandingPage() {
             />
           </a>
         </div>
-
         <Badge variant="secondary">
-          shadcn/ui + Tailwind v4 + React 19
+          React + Vite + shadcn/ui
         </Badge>
-
-        <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">
-          React + Vite + shadcn
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Official recommended modern scaffold with Vite, React 19, and Tailwind CSS.
-        </p>
-      </div>
-
-      {/* Hero Illustration from src/assets/ */}
-      <div className="overflow-hidden rounded-xl border border-border bg-card/60 shadow-sm p-2">
-        <img
-          src={heroIllustration}
-          alt="Developer Project Scaffold"
-          className="w-full h-auto rounded-lg object-cover"
-        />
-      </div>
-
-      {/* Primary Action */}
-      <div className="flex flex-col items-center gap-3 pt-2">
-        <Button asChild size="lg" className="gap-2 shadow-sm">
-          <Link to="/app/dashboard">
-            <span>Open App</span>
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        </Button>
-        <Button asChild variant="outline" size="lg">
-          <Link to="/login">Sign in</Link>
-        </Button>
-      </div>
-
-      <footer className="text-center text-xs text-muted-foreground">
-        Ready for more shadcn components:{" "}
-        <code className="bg-muted px-1.5 py-0.5 rounded text-foreground font-mono">
-          npx shadcn add &lt;component&gt;
-        </code>
       </footer>
     </div>
   )

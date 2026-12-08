@@ -13,8 +13,8 @@ export default function PublicLayout() {
             to="/"
             className="flex items-center gap-2.5 font-bold tracking-tight text-base sm:text-lg hover:opacity-90 transition-opacity min-w-0"
           >
-            <img src={logo} alt="Technology Leaders of the Future Logo" className="h-8 w-8 shrink-0" />
-            <span className="truncate">Technology Leaders of the Future Project</span>
+            <img src={logo} alt="Game-AT Logo" className="h-8 w-8 shrink-0" />
+            <span className="truncate">Game-AT</span>
           </Link>
 
           <nav className="flex items-center gap-3 shrink-0">
@@ -39,7 +39,7 @@ export default function PublicLayout() {
       {/* Public Footer */}
       <footer className="w-full border-t border-border/40 py-6 text-center text-xs text-muted-foreground">
         <div className="max-w-6xl mx-auto px-4 flex items-center justify-center">
-          <p>© {new Date().getFullYear()} Technology Leaders of the Future Project. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} Game-AT. All rights reserved.</p>
         </div>
       </footer>
     </div>
