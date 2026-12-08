@@ -2,10 +2,17 @@ import { useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { useAuth } from "@/lib/auth-context.js"
+
+const LOGIN_FAILURE_MESSAGES = {
+  "Username does not exist": "No account was found with that username.",
+  "Wrong password": "The password you entered is incorrect.",
+}
 
 export default function LoginPage() {
   const navigate = useNavigate()
-  const [name, setName] = useState("")
+  const { login } = useAuth()
+  const [username, setUsername] = useState("")
   const [password, setPassword] = useState("")
   const [isPasswordVisible, setIsPasswordVisible] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -25,7 +32,7 @@ export default function LoginPage() {
       const response = await fetch("http://127.0.0.1:8000/api/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, password }),
+        body: JSON.stringify({ username, password }),
         signal: controller.signal,
       })
 
@@ -51,13 +58,17 @@ export default function LoginPage() {
       }
 
       if (result.authorized) {
+        login(username)
         navigate("/app/dashboard", { replace: true })
         return
       }
 
       if (result.authorized === false) {
         setHasError(true)
-        setMessage("The name or password is incorrect.")
+        setMessage(
+          LOGIN_FAILURE_MESSAGES[result.reason] ??
+            "The username or password is incorrect."
+        )
       }
     } catch (error) {
       setHasError(true)
@@ -76,23 +87,23 @@ export default function LoginPage() {
     <section className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">
       <div className="mb-7 space-y-2 text-center">
         <p className="text-sm font-medium text-muted-foreground">Welcome back</p>
-        <h1 className="text-3xl font-bold tracking-tight">Sign in</h1>
+        <h1 className="text-3xl font-bold tracking-tight">Log in</h1>
         <p className="text-sm text-muted-foreground">
-          Enter your name and password to continue.
+          Enter your username and password to continue.
         </p>
       </div>
 
       <form className="space-y-5" onSubmit={handleSubmit}>
         <div className="space-y-2">
-          <label htmlFor="name" className="text-sm font-medium">Name</label>
+          <label htmlFor="username" className="text-sm font-medium">Username</label>
           <Input
-            id="name"
-            name="name"
+            id="username"
+            name="username"
             type="text"
             autoComplete="username"
-            placeholder="Your name"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
+            placeholder="Your username"
+            value={username}
+            onChange={(event) => setUsername(event.target.value)}
             required
             disabled={isSubmitting}
           />
@@ -126,7 +137,7 @@ export default function LoginPage() {
         </div>
 
         <Button type="submit" className="w-full" disabled={isSubmitting}>
-          {isSubmitting ? "Signing in..." : "Sign in"}
+          {isSubmitting ? "Logging in..." : "Log in"}
         </Button>
 
         <p

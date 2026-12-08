@@ -1,15 +1,23 @@
-import { Link, NavLink, Outlet } from "react-router-dom"
+import { Link, NavLink, Outlet, useNavigate } from "react-router-dom"
 import { Button } from "@/components/ui/button"
-import { LayoutDashboard, Layers, LogOut } from "lucide-react"
+import { Home, LayoutDashboard, Layers, LogOut } from "lucide-react"
 import logo from "@/assets/logo.png"
+import { useAuth } from "@/lib/auth-context.js"
 
 export default function AppLayout() {
+  const navigate = useNavigate()
+  const { logout } = useAuth()
   const navLinkClass = ({ isActive }) =>
     `inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
       isActive
         ? "bg-primary text-primary-foreground shadow-xs"
         : "text-muted-foreground hover:text-foreground hover:bg-muted"
     }`
+
+  function handleLogout() {
+    logout()
+    navigate("/", { replace: true })
+  }
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
@@ -44,9 +52,13 @@ export default function AppLayout() {
           <div className="flex items-center gap-3">
             <Button asChild variant="ghost" size="sm" className="gap-1.5 text-muted-foreground hover:text-foreground">
               <Link to="/">
-                <LogOut className="h-4 w-4" />
+                <Home className="h-4 w-4" />
                 <span className="hidden sm:inline">Home</span>
               </Link>
+            </Button>
+            <Button variant="ghost" size="sm" className="gap-1.5" onClick={handleLogout}>
+              <LogOut className="h-4 w-4" />
+              <span>Log out</span>
             </Button>
           </div>
         </div>

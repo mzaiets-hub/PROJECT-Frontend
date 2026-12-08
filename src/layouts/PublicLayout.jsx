@@ -1,9 +1,18 @@
-import { Link, Outlet } from "react-router-dom"
+import { Link, Outlet, useNavigate } from "react-router-dom"
 import { Button } from "@/components/ui/button"
-import { ArrowRight } from "lucide-react"
+import { LayoutDashboard, LogOut } from "lucide-react"
 import logo from "@/assets/logo.png"
+import { useAuth } from "@/lib/auth-context.js"
 
 export default function PublicLayout() {
+  const navigate = useNavigate()
+  const { isAuthenticated, logout } = useAuth()
+
+  function handleLogout() {
+    logout()
+    navigate("/", { replace: true })
+  }
+
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
       {/* Public Header */}
@@ -18,15 +27,29 @@ export default function PublicLayout() {
           </Link>
 
           <nav className="flex items-center gap-3 shrink-0">
-            <Button asChild variant="ghost" size="sm">
-              <Link to="/login">Sign in</Link>
-            </Button>
-            <Button asChild variant="default" size="sm" className="gap-1.5 shadow-sm">
-              <Link to="/app/dashboard">
-                <span>Open App</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </Button>
+            {isAuthenticated ? (
+              <>
+                <Button asChild variant="default" size="sm" className="gap-1.5 shadow-sm">
+                  <Link to="/app/dashboard">
+                    <LayoutDashboard className="h-3.5 w-3.5" />
+                    <span>Dashboard</span>
+                  </Link>
+                </Button>
+                <Button variant="ghost" size="sm" className="gap-1.5" onClick={handleLogout}>
+                  <LogOut className="h-3.5 w-3.5" />
+                  <span>Log out</span>
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button asChild variant="ghost" size="sm">
+                  <Link to="/login">Log in</Link>
+                </Button>
+                <Button asChild variant="default" size="sm">
+                  <Link to="/signup">Sign up</Link>
+                </Button>
+              </>
+            )}
           </nav>
         </div>
       </header>
