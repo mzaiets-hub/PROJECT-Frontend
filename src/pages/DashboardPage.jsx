@@ -16,6 +16,8 @@ export default function DashboardPage() {
       >
         <Link to="/app/test-configuration">Start Test</Link>
       </Button>
+      <hr className="w-full border-border" />
+      <h2 className="text-xl font-semibold tracking-tight">Mini-Game Statistics</h2>
     </section>
   )
 }
