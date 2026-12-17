@@ -4,7 +4,6 @@ import AppLayout from "@/layouts/AppLayout"
 import LandingPage from "@/pages/LandingPage"
 import LoginPage from "@/pages/LoginPage"
 import DashboardPage from "@/pages/DashboardPage"
-import ComponentsPage from "@/pages/ComponentsPage"
 import SignupPage from "@/pages/SignupPage"
 import { useAuth } from "@/lib/auth-context.js"
 
@@ -35,7 +34,6 @@ export default function App() {
         >
           <Route index element={<Navigate to="/app/dashboard" replace />} />
           <Route path="dashboard" element={<DashboardPage />} />
-          <Route path="components" element={<ComponentsPage />} />
         </Route>
 
         {/* Fallback redirect */}

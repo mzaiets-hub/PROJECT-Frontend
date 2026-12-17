@@ -1,6 +1,6 @@
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom"
 import { Button } from "@/components/ui/button"
-import { Home, LayoutDashboard, Layers, LogOut } from "lucide-react"
+import { Home, LayoutDashboard, LogOut } from "lucide-react"
 import logo from "@/assets/logo.png"
 import { useAuth } from "@/lib/auth-context.js"
 
@@ -41,10 +41,6 @@ export default function AppLayout() {
                 <span>Dashboard</span>
               </NavLink>
 
-              <NavLink to="/app/components" className={navLinkClass}>
-                <Layers className="h-4 w-4" />
-                <span>Components</span>
-              </NavLink>
             </nav>
           </div>
 
