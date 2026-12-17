@@ -2,8 +2,9 @@ import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { useAuth } from "@/lib/auth-context.js"
+import MiniGames from "@/components/MiniGames.jsx"
+import { MINI_GAME_NAMES } from "@/lib/minigames.js"
 
-const MINI_GAMES = ["Bumpy Road", "Banana Catch", "Keep-Me-Down"]
 const API_URL = "http://127.0.0.1:8000"
 
 function shuffleQuestions(questions) {
@@ -29,10 +30,11 @@ export default function TestConfigurationPage() {
   const [questionIndex, setQuestionIndex] = useState(0)
   const [selectedAnswer, setSelectedAnswer] = useState(null)
   const [score, setScore] = useState(0)
-  const [testStartDate, setTestStartDate] = useState(null)
   const [isStarting, setIsStarting] = useState(false)
   const [isComplete, setIsComplete] = useState(false)
-  const [statisticsStatus, setStatisticsStatus] = useState("")
+  const [flowStage, setFlowStage] = useState(null)
+  const [activeGame, setActiveGame] = useState(null)
+  const [checkpointIsFinal, setCheckpointIsFinal] = useState(false)
   const [message, setMessage] = useState("")
 
   function toggleGame(game) {
@@ -51,7 +53,6 @@ export default function TestConfigurationPage() {
     event.preventDefault()
     setIsStarting(true)
     setMessage("")
-    setTestStartDate(null)
 
     try {
       const response = await fetch(`${API_URL}/api/test-configuration`, {
@@ -79,13 +80,13 @@ export default function TestConfigurationPage() {
       }
 
       const actualCount = Math.min(requestedCount, result.length)
-      setTestStartDate(new Date().toISOString())
       setQuestions(shuffleQuestions(result).slice(0, actualCount))
       setQuestionIndex(0)
       setSelectedAnswer(null)
       setScore(0)
       setIsComplete(false)
-      setStatisticsStatus("")
+      setFlowStage(null)
+      setActiveGame(null)
     } catch (error) {
       setMessage(
         error instanceof TypeError
@@ -106,41 +107,27 @@ export default function TestConfigurationPage() {
     }
   }
 
-  async function handleNextQuestion() {
-    if (questionIndex + 1 < questions.length) {
+  function continueTest() {
+    setFlowStage(null)
+    setActiveGame(null)
+    if (questionIndex + 1 >= questions.length) {
+      setIsComplete(true)
+    } else {
       setQuestionIndex((currentIndex) => currentIndex + 1)
       setSelectedAnswer(null)
+    }
+  }
+
+  function handleNextQuestion() {
+    const answeredCount = questionIndex + 1
+    const isFinalQuestion = answeredCount === questions.length
+    if (selectedGames.length > 0 && (answeredCount % 10 === 0 || isFinalQuestion)) {
+      setCheckpointIsFinal(isFinalQuestion)
+      setFlowStage("prompt")
       return
     }
 
-    setIsComplete(true)
-    setStatisticsStatus("saving")
-
-    try {
-      const response = await fetch(`${API_URL}/api/test-summary`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          username: user.username,
-          score,
-          number: questions.length,
-          topic,
-          date: testStartDate,
-        }),
-      })
-
-      if (!response.ok) {
-        throw new Error(`Statistics request failed (HTTP ${response.status}).`)
-      }
-
-      setStatisticsStatus("saved")
-    } catch (error) {
-      setStatisticsStatus(
-        error instanceof TypeError
-          ? "Could not reach the statistics API."
-          : error.message
-      )
-    }
+    continueTest()
   }
 
   if (isComplete) {
@@ -152,23 +139,68 @@ export default function TestConfigurationPage() {
         <p className="text-lg">
           You answered {score} of {questions.length} questions correctly.
         </p>
-        <p className="text-sm text-muted-foreground" role="status" aria-live="polite">
-          {statisticsStatus === "saving" && "Saving your test statistics..."}
-          {statisticsStatus === "saved" && "Your test statistics have been saved."}
-          {statisticsStatus && statisticsStatus !== "saving" && statisticsStatus !== "saved" &&
-            `Statistics were not saved: ${statisticsStatus}`}
-        </p>
         <Button
           type="button"
           className="self-start"
           onClick={() => {
             setIsComplete(false)
             setQuestions([])
+            setFlowStage(null)
             setMessage("")
           }}
         >
           Configure another test
         </Button>
+      </section>
+    )
+  }
+
+  if (flowStage === "game" && activeGame) {
+    return (
+      <MiniGames
+        game={activeGame}
+        username={user?.username}
+        onExit={() => {
+          setActiveGame(null)
+          setFlowStage("prompt")
+        }}
+      />
+    )
+  }
+
+  if (flowStage === "prompt") {
+    const answeredCount = questionIndex + 1
+
+    return (
+      <section className="mx-auto flex w-full max-w-2xl flex-col gap-6 pt-8">
+        <div className="space-y-2">
+          <p className="text-sm text-muted-foreground">
+            {checkpointIsFinal ? "Test finished" : `${answeredCount} questions answered`}
+          </p>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+            {checkpointIsFinal
+              ? "Would you like to play a mini-game before seeing your results?"
+              : "Would you like a mini-game break or continue the test?"}
+          </h1>
+        </div>
+        <div className="flex flex-wrap gap-3">
+          {selectedGames.map((game) => (
+            <Button
+              key={game}
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setActiveGame(game)
+                setFlowStage("game")
+              }}
+            >
+              Play {game}
+            </Button>
+          ))}
+          <Button type="button" onClick={continueTest}>
+            {checkpointIsFinal ? "View results" : "Continue test"}
+          </Button>
+        </div>
       </section>
     )
   }
@@ -278,7 +310,7 @@ export default function TestConfigurationPage() {
             Choose the mini-games that will be available during the test
           </legend>
           <div className="grid gap-3 sm:grid-cols-3">
-            {MINI_GAMES.map((game) => {
+            {MINI_GAME_NAMES.map((game) => {
               const isSelected = selectedGames.includes(game)
 
               return (

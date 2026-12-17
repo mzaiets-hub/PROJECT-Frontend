@@ -2,6 +2,8 @@ import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Link } from "react-router-dom"
 import { useAuth } from "@/lib/auth-context.js"
+import { MiniGameThumbnail } from "@/components/MiniGames.jsx"
+import { MINI_GAME_NAMES } from "@/lib/minigames.js"
 
 const API_URL = "http://127.0.0.1:8000"
 
@@ -10,6 +12,9 @@ export default function DashboardPage() {
   const [testStatistics, setTestStatistics] = useState([])
   const [isLoadingStatistics, setIsLoadingStatistics] = useState(true)
   const [statisticsError, setStatisticsError] = useState("")
+  const [miniGameStatistics, setMiniGameStatistics] = useState([])
+  const [isLoadingMiniGameStatistics, setIsLoadingMiniGameStatistics] = useState(true)
+  const [miniGameStatisticsError, setMiniGameStatisticsError] = useState("")
 
   useEffect(() => {
     const username = user?.username
@@ -88,6 +93,82 @@ export default function DashboardPage() {
     return () => controller.abort()
   }, [user?.username])
 
+  useEffect(() => {
+    const username = user?.username
+    const controller = new AbortController()
+
+    async function loadMiniGameStatistics() {
+      setMiniGameStatistics([])
+
+      if (!username) {
+        setMiniGameStatisticsError("Your account information is unavailable.")
+        setIsLoadingMiniGameStatistics(false)
+        return
+      }
+
+      setIsLoadingMiniGameStatistics(true)
+      setMiniGameStatisticsError("")
+
+      try {
+        const response = await fetch(`${API_URL}/api/minigame-statistics`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username }),
+          signal: controller.signal,
+        })
+
+        if (!response.ok) {
+          throw new Error(`Minigame statistics request failed (HTTP ${response.status}).`)
+        }
+
+        const result = await response.json()
+        if (
+          !Array.isArray(result) ||
+          !result.every(
+            (entry) =>
+              Array.isArray(entry) &&
+              entry.length === 5 &&
+              Number.isInteger(entry[0]) &&
+              entry[1] === username &&
+              MINI_GAME_NAMES.includes(entry[2]) &&
+              Number.isInteger(entry[3]) &&
+              entry[3] >= 0 &&
+              Number.isInteger(entry[4]) &&
+              entry[4] >= 0
+          )
+        ) {
+          throw new Error("The minigame statistics API returned an invalid response.")
+        }
+
+        setMiniGameStatistics(
+          MINI_GAME_NAMES.map((game) => {
+            const entry = result.find((statistic) => statistic[2] === game)
+            return {
+              game,
+              timesPlayed: entry?.[3] ?? 0,
+              highScore: entry?.[4] ?? 0,
+            }
+          })
+        )
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          setMiniGameStatisticsError(
+            error instanceof TypeError
+              ? "Could not reach the minigame statistics API."
+              : error.message
+          )
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsLoadingMiniGameStatistics(false)
+        }
+      }
+    }
+
+    loadMiniGameStatistics()
+    return () => controller.abort()
+  }, [user?.username])
+
   return (
     <section className="flex flex-col items-center gap-6 pt-8 text-center">
       <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
@@ -104,6 +185,45 @@ export default function DashboardPage() {
       </Button>
       <hr className="w-full border-border" />
       <h2 className="text-xl font-semibold tracking-tight">Mini-Game Statistics</h2>
+      <div className="grid w-full max-w-5xl gap-4 sm:grid-cols-3">
+        {MINI_GAME_NAMES.map((game) => {
+          const statistic = miniGameStatistics.find((entry) => entry.game === game)
+
+          return (
+            <article key={game} className="rounded-xl border border-border bg-card p-4 text-left">
+              <MiniGameThumbnail game={game} />
+              <h3 className="mt-4 text-lg font-semibold">{game}</h3>
+              <dl className="mt-3 space-y-2 text-sm">
+                <div className="flex items-center justify-between gap-2">
+                  <dt className="text-muted-foreground">High score</dt>
+                  <dd className="font-semibold">
+                    {isLoadingMiniGameStatistics
+                      ? "Loading..."
+                      : miniGameStatisticsError
+                        ? "Unavailable"
+                        : statistic?.highScore ?? 0}
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <dt className="text-muted-foreground">Times played</dt>
+                  <dd className="font-semibold">
+                    {isLoadingMiniGameStatistics
+                      ? "Loading..."
+                      : miniGameStatisticsError
+                        ? "Unavailable"
+                        : statistic?.timesPlayed ?? 0}
+                  </dd>
+                </div>
+              </dl>
+            </article>
+          )
+        })}
+      </div>
+      {!isLoadingMiniGameStatistics && miniGameStatisticsError && (
+        <p className="text-sm text-destructive" role="alert">
+          Minigame statistics are unavailable: {miniGameStatisticsError}
+        </p>
+      )}
       <details className="w-full max-w-2xl rounded-xl border border-border bg-card text-left">
         <summary className="cursor-pointer p-4 text-center text-xl font-semibold tracking-tight">
           Test Statistics ({testStatistics.length})
