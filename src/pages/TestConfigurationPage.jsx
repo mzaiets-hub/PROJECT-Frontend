@@ -6,6 +6,19 @@ import { useAuth } from "@/lib/auth-context.js"
 const MINI_GAMES = ["Bumpy Road", "Banana Catch", "Keep-Me-Down"]
 const API_URL = "http://127.0.0.1:8000"
 
+function shuffleQuestions(questions) {
+  const shuffled = [...questions]
+
+  for (let index = shuffled.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(Math.random() * (index + 1))
+    const question = shuffled[index]
+    shuffled[index] = shuffled[swapIndex]
+    shuffled[swapIndex] = question
+  }
+
+  return shuffled
+}
+
 export default function TestConfigurationPage() {
   const { user } = useAuth()
   const isAdmin = user?.username?.toLowerCase() === "admin"
@@ -16,6 +29,7 @@ export default function TestConfigurationPage() {
   const [questionIndex, setQuestionIndex] = useState(0)
   const [selectedAnswer, setSelectedAnswer] = useState(null)
   const [score, setScore] = useState(0)
+  const [testStartDate, setTestStartDate] = useState(null)
   const [isStarting, setIsStarting] = useState(false)
   const [isComplete, setIsComplete] = useState(false)
   const [statisticsStatus, setStatisticsStatus] = useState("")
@@ -37,6 +51,7 @@ export default function TestConfigurationPage() {
     event.preventDefault()
     setIsStarting(true)
     setMessage("")
+    setTestStartDate(null)
 
     try {
       const response = await fetch(`${API_URL}/api/test-configuration`, {
@@ -58,13 +73,14 @@ export default function TestConfigurationPage() {
       }
 
       const requestedCount = Number(questionCount)
-      if (result.length < requestedCount) {
-        throw new Error(
-          `Only ${result.length} question${result.length === 1 ? "" : "s"} available for this topic; ${requestedCount} requested.`
-        )
+      if (result.length === 0) {
+        setMessage("No questions are available for this topic.")
+        return
       }
 
-      setQuestions(result.slice(0, requestedCount))
+      const actualCount = Math.min(requestedCount, result.length)
+      setTestStartDate(new Date().toISOString())
+      setQuestions(shuffleQuestions(result).slice(0, actualCount))
       setQuestionIndex(0)
       setSelectedAnswer(null)
       setScore(0)
@@ -109,6 +125,7 @@ export default function TestConfigurationPage() {
           score,
           number: questions.length,
           topic,
+          date: testStartDate,
         }),
       })
 

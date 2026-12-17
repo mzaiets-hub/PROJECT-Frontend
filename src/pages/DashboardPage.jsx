@@ -45,21 +45,29 @@ export default function DashboardPage() {
           !result.every(
             (entry) =>
               Array.isArray(entry) &&
-              entry.length === 3 &&
+              entry.length === 4 &&
               Number.isInteger(entry[0]) &&
               Number.isInteger(entry[1]) &&
-              typeof entry[2] === "string"
+              typeof entry[2] === "string" &&
+              typeof entry[3] === "string" &&
+              !Number.isNaN(Date.parse(entry[3]))
           )
         ) {
           throw new Error("The statistics API returned an invalid response.")
         }
 
         setTestStatistics(
-          result.map(([score, questionNumber, topic]) => ({
-            score,
-            question_number: questionNumber,
-            topic,
-          }))
+          result
+            .map(([score, questionNumber, topic, testDate]) => ({
+              score,
+              question_number: questionNumber,
+              topic,
+              test_date: testDate,
+            }))
+            .sort(
+              (first, second) =>
+                Date.parse(second.test_date) - Date.parse(first.test_date)
+            )
         )
       } catch (error) {
         if (error.name !== "AbortError") {
@@ -120,14 +128,15 @@ export default function DashboardPage() {
             <ul className="divide-y divide-border">
               {testStatistics.map((entry, index) => (
                 <li
-                  key={`${entry.score}-${entry.question_number}-${entry.topic}-${index}`}
+                  key={`${entry.test_date}-${entry.score}-${entry.question_number}-${entry.topic}-${index}`}
                   className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-0 last:pb-0"
                 >
                   <span className="font-medium">
                     Score: {entry.score}/{entry.question_number}
                   </span>
                   <span className="text-sm text-muted-foreground">
-                    {entry.topic || "All topics"}
+                    {entry.topic || "All topics"} |{" "}
+                    {new Date(entry.test_date).toLocaleString()}
                   </span>
                 </li>
               ))}
