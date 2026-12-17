@@ -1,7 +1,85 @@
+import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Link } from "react-router-dom"
+import { useAuth } from "@/lib/auth-context.js"
+
+const API_URL = "http://127.0.0.1:8000"
 
 export default function DashboardPage() {
+  const { user } = useAuth()
+  const [testStatistics, setTestStatistics] = useState([])
+  const [isLoadingStatistics, setIsLoadingStatistics] = useState(true)
+  const [statisticsError, setStatisticsError] = useState("")
+
+  useEffect(() => {
+    const username = user?.username
+    const controller = new AbortController()
+
+    async function loadStatistics() {
+      setTestStatistics([])
+
+      if (!username) {
+        setStatisticsError("Your account information is unavailable.")
+        setIsLoadingStatistics(false)
+        return
+      }
+
+      setIsLoadingStatistics(true)
+      setStatisticsError("")
+
+      try {
+        const response = await fetch(`${API_URL}/api/test-statistics`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username }),
+          signal: controller.signal,
+        })
+
+        if (!response.ok) {
+          throw new Error(`Statistics request failed (HTTP ${response.status}).`)
+        }
+
+        const result = await response.json()
+        if (
+          !Array.isArray(result) ||
+          !result.every(
+            (entry) =>
+              Array.isArray(entry) &&
+              entry.length === 3 &&
+              Number.isInteger(entry[0]) &&
+              Number.isInteger(entry[1]) &&
+              typeof entry[2] === "string"
+          )
+        ) {
+          throw new Error("The statistics API returned an invalid response.")
+        }
+
+        setTestStatistics(
+          result.map(([score, questionNumber, topic]) => ({
+            score,
+            question_number: questionNumber,
+            topic,
+          }))
+        )
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          setStatisticsError(
+            error instanceof TypeError
+              ? "Could not reach the statistics API."
+              : error.message
+          )
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsLoadingStatistics(false)
+        }
+      }
+    }
+
+    loadStatistics()
+    return () => controller.abort()
+  }, [user?.username])
+
   return (
     <section className="flex flex-col items-center gap-6 pt-8 text-center">
       <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
@@ -18,6 +96,45 @@ export default function DashboardPage() {
       </Button>
       <hr className="w-full border-border" />
       <h2 className="text-xl font-semibold tracking-tight">Mini-Game Statistics</h2>
+      <details className="w-full max-w-2xl rounded-xl border border-border bg-card text-left">
+        <summary className="cursor-pointer p-4 text-center text-xl font-semibold tracking-tight">
+          Test Statistics ({testStatistics.length})
+        </summary>
+        <div className="border-t border-border p-4">
+          {isLoadingStatistics && (
+            <p className="text-sm text-muted-foreground" role="status">
+              Loading test statistics...
+            </p>
+          )}
+          {!isLoadingStatistics && statisticsError && (
+            <p className="text-sm text-destructive" role="alert">
+              {statisticsError}
+            </p>
+          )}
+          {!isLoadingStatistics && !statisticsError && testStatistics.length === 0 && (
+            <p className="text-sm text-muted-foreground">
+              No completed tests yet.
+            </p>
+          )}
+          {!isLoadingStatistics && !statisticsError && testStatistics.length > 0 && (
+            <ul className="divide-y divide-border">
+              {testStatistics.map((entry, index) => (
+                <li
+                  key={`${entry.score}-${entry.question_number}-${entry.topic}-${index}`}
+                  className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-0 last:pb-0"
+                >
+                  <span className="font-medium">
+                    Score: {entry.score}/{entry.question_number}
+                  </span>
+                  <span className="text-sm text-muted-foreground">
+                    {entry.topic || "All topics"}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </details>
     </section>
   )
 }

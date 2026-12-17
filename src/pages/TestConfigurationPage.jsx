@@ -105,6 +105,7 @@ export default function TestConfigurationPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          username: user.username,
           score,
           number: questions.length,
           topic,
