@@ -1,19 +1,12 @@
-import { Link, NavLink, Outlet, useNavigate } from "react-router-dom"
+import { Link, Outlet, useNavigate } from "react-router-dom"
 import { Button } from "@/components/ui/button"
-import { Home, LayoutDashboard, LogOut } from "lucide-react"
+import { Home, LogOut } from "lucide-react"
 import logo from "@/assets/logo.png"
 import { useAuth } from "@/lib/auth-context.js"
 
 export default function AppLayout() {
   const navigate = useNavigate()
   const { logout } = useAuth()
-  const navLinkClass = ({ isActive }) =>
-    `inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
-      isActive
-        ? "bg-primary text-primary-foreground shadow-xs"
-        : "text-muted-foreground hover:text-foreground hover:bg-muted"
-    }`
-
   function handleLogout() {
     logout()
     navigate("/", { replace: true })
@@ -25,7 +18,7 @@ export default function AppLayout() {
       <header className="sticky top-0 z-40 w-full border-b border-border bg-card/80 backdrop-blur-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           {/* Left Brand */}
-          <div className="flex items-center gap-8">
+          <div className="flex items-center">
             <Link
               to="/app/dashboard"
               className="flex items-center gap-2.5 font-bold tracking-tight text-lg hover:opacity-90 transition-opacity"
@@ -34,14 +27,6 @@ export default function AppLayout() {
               <span className="hidden sm:inline">Workspace</span>
             </Link>
 
-            {/* Top Navigation Menu */}
-            <nav className="flex items-center gap-1.5">
-              <NavLink to="/app/dashboard" className={navLinkClass}>
-                <LayoutDashboard className="h-4 w-4" />
-                <span>Dashboard</span>
-              </NavLink>
-
-            </nav>
           </div>
 
           {/* Right Controls */}
